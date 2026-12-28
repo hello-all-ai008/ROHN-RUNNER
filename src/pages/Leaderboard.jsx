@@ -9,6 +9,7 @@ import { formatEnglishLabel } from '../components/ESlip';
 function Leaderboard() {
   const { runners, loading } = useRunner();
   const [selectedDistance, setSelectedDistance] = useState('ALL');
+  const [displayMode, setDisplayMode] = useState(true);
 
   // Extract unique distances (excluding 5KM)
   const distances = useMemo(() => {
@@ -42,7 +43,7 @@ function Leaderboard() {
   }, [groups, selectedDistance]);
 
   return (
-    <div className="lb-page-container">
+    <div className={`lb-page-container${displayMode ? ' lb-display-mode' : ''}`}>
       <style>{`
         .groups-grid > div {
           background: #ffffff;
@@ -171,7 +172,7 @@ function Leaderboard() {
       {/* Header */}
       <div className="lb-header-section">
         <div>
-          <Link to="/" className="btn-back"><ArrowLeft size={18} /> กลับหน้าหลัก (Home)</Link>
+          <Link to="/" className="btn-back lb-nav-chrome"><ArrowLeft size={18} /> กลับหน้าหลัก (Home)</Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(0.75rem, 2.5vw, 1.5rem)', marginTop: '0.75rem', flexWrap: 'wrap' }}>
             <img src={logoFull} alt="ROHN Logo" style={{ height: 'clamp(44px, 8vw, 60px)' }} />
             <div style={{ width: '2px', height: 'clamp(44px, 8vw, 60px)', backgroundColor: 'var(--text-muted)', opacity: 0.3 }}></div>
@@ -182,9 +183,18 @@ function Leaderboard() {
           </div>
         </div>
 
+        <div className="lb-header-controls">
+        <button
+          type="button"
+          className="lb-display-toggle"
+          onClick={() => setDisplayMode((on) => !on)}
+          aria-pressed={displayMode}
+        >
+          {displayMode ? 'แสดงเมนู' : 'โหมดจอ'}
+        </button>
         {/* Distance Filter */}
         {distances.length > 0 && (
-          <div style={{ display: 'flex', background: '#ffffff', borderRadius: '30px', border: '1px solid var(--border-color)', padding: '4px', gap: '4px', flexWrap: 'wrap', maxWidth: '100%' }}>
+          <div className="lb-distance-filter" style={{ display: 'flex', background: '#ffffff', borderRadius: '30px', border: '1px solid var(--border-color)', padding: '4px', gap: '4px', flexWrap: 'wrap', maxWidth: '100%' }}>
             <button
               onClick={() => setSelectedDistance('ALL')}
               style={{
@@ -222,6 +232,7 @@ function Leaderboard() {
             ))}
           </div>
         )}
+        </div>
       </div>
 
       {loading && groups.length === 0 && (
@@ -229,7 +240,7 @@ function Leaderboard() {
       )}
 
       {/* 🏆 ผู้นำ Overall (อันดับ 1 ชาย / หญิง แต่ละระยะ) */}
-      <div className="lb-section-pad" style={{ marginBottom: '2.5rem' }}>
+      <div className="lb-section-pad lb-overall-block" style={{ marginBottom: '2.5rem' }}>
         <div className="overall-card">
           <div className="overall-header-row">
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -240,13 +251,13 @@ function Leaderboard() {
                 <h2 style={{ margin: 0, fontSize: 'clamp(1.1rem, 3.5vw, 1.4rem)', fontWeight: 800, color: '#92400e', letterSpacing: '0.5px' }}>
                   ทำเนียบผู้นำ Overall (อันดับ 1 ชาย / หญิง)
                 </h2>
-                <p style={{ margin: 0, fontSize: '0.82rem', color: '#b45309', fontWeight: 500, marginTop: '2px' }}>
+                <p className="lb-overall-note" style={{ margin: 0, fontSize: '0.82rem', color: '#b45309', fontWeight: 500, marginTop: '2px' }}>
                   ไม่จำกัดรุ่นอายุ · สนเฉพาะระยะทางและเพศ
                 </p>
               </div>
             </div>
 
-            <div className="overall-badge">
+            <div className="overall-badge lb-overall-note">
               ⭐ ผู้ได้รางวัล Overall จะไม่นำไปจัดอันดับในรุ่นอายุ (1 คนรับได้ 1 รางวัล)
             </div>
           </div>
@@ -345,19 +356,20 @@ function Leaderboard() {
       </div>
 
       {/* 🏃 จัดอันดับตามรุ่นอายุ (Top 5) */}
-      <div className="lb-section-pad" style={{ marginBottom: '1rem' }}>
+      <div className="lb-section-pad lb-groups-heading" style={{ marginBottom: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
           <div>
             <h2 style={{ margin: 0, fontSize: 'clamp(1.2rem, 4vw, 1.5rem)', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Medal size={22} color="var(--accent-blue)" /> ตารางจัดอันดับตามรุ่นอายุ (Top 5)
             </h2>
-            <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <p className="lb-groups-note" style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
               * ผู้ที่ได้รับรางวัล Overall อันดับ 1 ชาย/หญิง ได้รับการตัดสิทธิ์ออกจากรุ่นอายุแล้ว เพื่อส่งต่อรางวัลให้ลำดับถัดไป (1 คนรับได้ 1 รางวัล)
             </p>
           </div>
         </div>
       </div>
 
+      <div className="lb-results-pane">
       <div className="groups-grid">
         {filteredGroups.map((group, gIdx) => (
           <div key={`${group.distance}_${group.age_group}_${group.gender}_${gIdx}`}>
@@ -413,6 +425,7 @@ function Leaderboard() {
             ไม่มีข้อมูลการจัดอันดับในรุ่นนี้
           </div>
         )}
+      </div>
       </div>
     </div>
   );
